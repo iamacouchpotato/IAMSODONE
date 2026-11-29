@@ -3,12 +3,13 @@ package main
 import (
 	"embed"
 	"encoding/json"
+	"fmt"
 	"io"
-	"io/fs"
 	"log"
 	"net/http"
 	"os"
 	"regexp"
+	"sort"
 	"strings"
 	"time"
 )
@@ -16,123 +17,253 @@ import (
 //go:embed web/*
 var webFiles embed.FS
 
+const (
+	maxRequestBytes = 12 << 10
+	maxTaskLength   = 4000
+	maxTaskCount    = 20
+	startMinute     = 9 * 60
+)
+
+var (
+	taskSeparator = regexp.MustCompile(`(?i)(?:[,;\n]|\b(?:then|also)\b|\band\b)`)
+	taskPrefix    = regexp.MustCompile(`(?i)^\s*(?:i\s+(?:need|have|want)\s+to|need\s+to|have\s+to|todo:|and|then|also)\s+`)
+)
+
 type planRequest struct {
-	Text            string `json:"text"`
-	AvailableMinutes int   `json:"available_minutes"`
+	Text             string `json:"text"`
+	AvailableMinutes int    `json:"available_minutes"`
 }
 
 type planItem struct {
-	Task     string `json:"task"`
-	Minutes  int    `json:"minutes"`
-	Start    string `json:"start"`
-	End      string `json:"end"`
-	IsBreak  bool   `json:"is_break,omitempty"`
+	Task    string `json:"task"`
+	Minutes int    `json:"minutes"`
+	Start   string `json:"start"`
+	End     string `json:"end"`
+	Break   bool   `json:"is_break,omitempty"`
 }
 
 type planResponse struct {
-	Items          []planItem `json:"items"`
-	TotalMinutes   int        `json:"total_minutes"`
-	AvailableMinutes int      `json:"available_minutes"`
-	OverCapacity   bool       `json:"over_capacity"`
+	Items             []planItem `json:"items"`
+	TotalMinutes      int        `json:"total_minutes"`
+	AvailableMinutes  int        `json:"available_minutes"`
+	OverCapacity      bool       `json:"over_capacity"`
 }
 
-var splitTasks = regexp.MustCompile(`(?i)\s*(?:[,;\n]+|\bthen\b|\band\b|\balso\b)\s*`)
-var cleanStart = regexp.MustCompile(`(?i)^(?:and\s+|then\s+|also\s+|i\s+(?:need|have|want)\s+to\s+|need\s+to\s+|have\s+to\s+|todo:\s*)`)
-
-func makePlan(text string, available int) planResponse {
-	parts := splitTasks.Split(strings.TrimSpace(text), -1)
-	tasks := make([]string, 0, len(parts))
-	for _, part := range parts {
-		task := strings.TrimSpace(cleanStart.ReplaceAllString(strings.TrimSpace(part), ""))
-		task = strings.Trim(task, ".!? ")
-		if task != "" {
-			tasks = append(tasks, task)
-		}
-	}
-	if len(tasks) > 20 {
-		tasks = tasks[:20]
-	}
-
-	result := planResponse{Items: []planItem{}, AvailableMinutes: available}
-	cursor := 9 * 60
-	workSinceBreak := 0
-	for _, task := range tasks {
-		if workSinceBreak >= 90 {
-			result.Items = append(result.Items, makeItem("Take a short break", 10, cursor, true))
-			cursor += 10
-			workSinceBreak = 0
-		}
-		minutes := estimateMinutes(task)
-		result.Items = append(result.Items, makeItem(task, minutes, cursor, false))
-		cursor += minutes
-		workSinceBreak += minutes
-		result.TotalMinutes += minutes
-	}
-	result.OverCapacity = available > 0 && result.TotalMinutes > available
-	return result
-}
-
-func estimateMinutes(task string) int {
-	s := strings.ToLower(task)
-	switch {
-	case strings.Contains(s, "workout") || strings.Contains(s, "exercise") || strings.Contains(s, "gym"):
-		return 45
-	case strings.Contains(s, "grocer") || strings.Contains(s, "shopping") || strings.Contains(s, "errand"):
-		return 45
-	case strings.Contains(s, "cook") || strings.Contains(s, "clean") || strings.Contains(s, "laundry"):
-		return 40
-	case strings.Contains(s, "study") || strings.Contains(s, "write") || strings.Contains(s, "assignment") || strings.Contains(s, "project") || strings.Contains(s, "work on"):
-		return 60
-	case strings.Contains(s, "call") || strings.Contains(s, "email") || strings.Contains(s, "reply") || strings.Contains(s, "pay"):
-		return 15
-	default:
-		return 30
-	}
-}
-
-func makeItem(task string, minutes, start int, isBreak bool) planItem {
-	return planItem{Task: task, Minutes: minutes, Start: clock(start), End: clock(start + minutes), IsBreak: isBreak}
-}
-
-func clock(minutes int) string {
-	return time.Date(2000, 1, 1, minutes/60%24, minutes%60, 0, 0, time.UTC).Format("3:04 PM")
+type errorResponse struct {
+	Error string `json:"error"`
 }
 
 func main() {
-	assets, err := fs.Sub(webFiles, "web")
-	if err != nil {
-		log.Fatal(err)
-	}
-	mux := http.NewServeMux()
-	mux.HandleFunc("POST /api/plan", handlePlan)
-	mux.Handle("GET /", http.FileServer(http.FS(assets)))
-
-	port := os.Getenv("PORT")
+	mux := newRouter()
+	port := strings.TrimSpace(os.Getenv("PORT"))
 	if port == "" {
 		port = "8080"
 	}
-	log.Printf("IAMSODONE running at http://localhost:%s", port)
-	log.Fatal(http.ListenAndServe(":"+port, mux))
+
+	server := &http.Server{
+		Addr:
+			":" + port,
+		Handler:
+			mux,
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:
+			10 * time.Second,
+		WriteTimeout:
+			10 * time.Second,
+		IdleTimeout:
+			60 * time.Second,
+	}
+
+	log.Printf("IAMSODONE listening on http://localhost:%s", port)
+	log.Fatal(server.ListenAndServe())
+}
+
+func newRouter() http.Handler {
+	mux := http.NewServeMux()
+	mux.HandleFunc("POST /api/plan", handlePlan)
+	mux.HandleFunc("GET /{$}", serveIndex)
+	mux.Handle("GET /", http.FileServer(http.FS(webFiles)))
+	return securityHeaders(mux)
+}
+
+func serveIndex(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+	content, err := webFiles.ReadFile("web/index.html")
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "Unable to load the app.")
+		return
+	}
+	_, _ = w.Write(content)
+}
+
+func securityHeaders(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
+		w.Header().Set("X-Frame-Options", "DENY")
+		w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'; media-src 'self';")
+		next.ServeHTTP(w, r)
+	})
 }
 
 func handlePlan(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+
 	var req planRequest
-	decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, 12<<10))
+	decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxRequestBytes))
 	decoder.DisallowUnknownFields()
-	if err := decoder.Decode(&req); err != nil && err != io.EOF {
-		http.Error(w, `{"error":"Please send valid JSON."}`, http.StatusBadRequest)
+	if err := decoder.Decode(&req); err != nil {
+		if err == io.EOF {
+			writeError(w, http.StatusBadRequest, "Add a task list first.")
+			return
+		}
+		writeError(w, http.StatusBadRequest, "Please send valid JSON.")
 		return
 	}
+
+	var extra any
+	if err := decoder.Decode(&extra); err != io.EOF {
+		writeError(w, http.StatusBadRequest, "Send one JSON object only.")
+		return
+	}
+
 	req.Text = strings.TrimSpace(req.Text)
-	if req.Text == "" || len(req.Text) > 4000 {
-		http.Error(w, `{"error":"Add a task list (up to 4,000 characters) first."}`, http.StatusBadRequest)
+	if req.Text == "" {
+		writeError(w, http.StatusBadRequest, "Add a task list first.")
 		return
 	}
-	if req.AvailableMinutes < 0 || req.AvailableMinutes > 1440 {
-		http.Error(w, `{"error":"Available time must be between 0 and 1,440 minutes."}`, http.StatusBadRequest)
+	if len(req.Text) > maxTaskLength {
+		writeError(w, http.StatusBadRequest, "Keep the task list under 4,000 characters.")
 		return
 	}
+	if req.AvailableMinutes < 1 || req.AvailableMinutes > 1440 {
+		writeError(w, http.StatusBadRequest, "Available time must be between 1 and 1,440 minutes.")
+		return
+	}
+
 	w.WriteHeader(http.StatusOK)
-	_ = json.NewEncoder(w).Encode(makePlan(req.Text, req.AvailableMinutes))
+	if err := json.NewEncoder(w).Encode(makePlan(req.Text, req.AvailableMinutes)); err != nil {
+		log.Printf("failed to encode plan response: %v", err)
+	}
+}
+
+func writeError(w http.ResponseWriter, status int, message string) {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(errorResponse{Error: message})
+}
+
+func makePlan(text string, availableMinutes int) planResponse {
+	items := make([]planItem, 0, maxTaskCount)
+	tasks := parseTasks(text)
+
+	cursor := startMinute
+	focusMinutes := 0
+	totalMinutes := 0
+
+	for _, task := range tasks {
+		if focusMinutes >= 90 {
+			items = append(items, makeItem("Take a short break", 10, cursor, true))
+			cursor += 10
+			focusMinutes = 0
+		}
+
+		minutes := estimateMinutes(task)
+		items = append(items, makeItem(task, minutes, cursor, false))
+		cursor += minutes
+		focusMinutes += minutes
+		totalMinutes += minutes
+	}
+
+	return planResponse{
+		Items:            items,
+		TotalMinutes:     totalMinutes,
+		AvailableMinutes: availableMinutes,
+		OverCapacity:     availableMinutes > 0 && totalMinutes > availableMinutes,
+	}
+}
+
+func parseTasks(text string) []string {
+	parts := taskSeparator.Split(strings.TrimSpace(text), -1)
+	tasks := make([]string, 0, len(parts))
+
+	for _, part := range parts {
+		task := taskPrefix.ReplaceAllString(strings.TrimSpace(part), "")
+		task = strings.TrimSpace(strings.Trim(task, ".!? "))
+		if task != "" {
+			tasks = append(tasks, task)
+		}
+		if len(tasks) == maxTaskCount {
+			break
+		}
+	}
+
+	return tasks
+}
+
+func estimateMinutes(task string) int {
+	words := strings.ToLower(task)
+	durations := []struct {
+		minutes int
+		terms   []string
+	}{
+		{60, []string{"study", "write", "assignment", "project", "work on", "prepare"}},
+		{45, []string{"workout", "exercise", "gym", "grocer", "shopping", "errand", "walk"}},
+		{40, []string{"cook", "clean", "laundry", "dishes"}},
+		{15, []string{"call", "email", "reply", "pay", "message", "check"}},
+	}
+
+	for _, duration := range durations {
+		for _, term := range duration.terms {
+			if strings.Contains(words, term) {
+				return duration.minutes
+			}
+		}
+	}
+	return 30
+}
+
+func makeItem(task string, minutes, start int, isBreak bool) planItem {
+	return planItem{
+		Task:    task,
+		Minutes: minutes,
+		Start:   clock(start),
+		End:     clock(start + minutes),
+		Break:   isBreak,
+	}
+}
+
+func clock(totalMinutes int) string {
+	day := totalMinutes / (24 * 60)
+	minuteOfDay := totalMinutes % (24 * 60)
+	if minuteOfDay < 0 {
+		minuteOfDay += 24 * 60
+	}
+
+	hour := minuteOfDay / 60
+	minute := minuteOfDay % 60
+	period := "AM"
+	if hour >= 12 {
+		period = "PM"
+	}
+	if hour == 0 {
+		hour = 12
+	} else if hour > 12 {
+		hour -= 12
+	}
+
+	if day > 0 {
+		return fmt.Sprintf("%d:%02d %s (+%d day)", hour, minute, period, day)
+	}
+	return fmt.Sprintf("%d:%02d %s", hour, minute, period)
+}
+
+func sortedKeys(values map[string]int) []string {
+	keys := make([]string, 0, len(values))
+	for key := range values {
+		keys = append(keys, key)
+	}
+	sort.Strings(keys)
+	return keys
 }
