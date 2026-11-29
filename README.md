@@ -1,32 +1,32 @@
-# IAMSODONE
+# IAMSODONE 🌸
 
-A voice-first daily planner prototype. Say or type what you need to do; it makes a simple schedule with estimated task lengths and short breaks.
+A voice-first daily planner. Speak or type your to-dos, get a simple schedule, then check off tasks and watch your cherry blossom tree bloom.
 
-## Run it
+## Run on your Mac
 
-You need Go 1.22 or newer. From this folder, run:
+1. Install Go 1.22 or newer from [go.dev/dl](https://go.dev/dl/) (or with Homebrew: `brew install go`).
+2. In Terminal, run:
 
-```sh
-go run .
-```
+   ```sh
+   git clone https://github.com/iamacouchpotato/IAMSODONE.git
+   cd IAMSODONE
+   go run .
+   ```
 
-Open [http://localhost:8080](http://localhost:8080). Allow microphone access to use voice input. If voice recognition is unavailable in your browser, type your list instead.
+3. Leave Terminal running and open **http://localhost:8080** in your browser. Allow microphone access for voice input. If voice recognition is unavailable, type your tasks.
 
-Run the tests with:
+> The GitHub repository is the source code, not the live website. The Go server must be running on your computer for `/api/plan` to create a schedule; GitHub Pages alone cannot run this Go backend.
+
+## Tests
 
 ```sh
 go test ./...
 ```
 
-## What it does (and doesn't)
+## How the prototype works
 
-- Go serves the app and creates a schedule locally; no account or API key is needed.
-- Voice transcription uses the browser Web Speech API, which is not supported in every browser and may require an internet connection.
-- The planner estimates task durations with simple keyword rules, preserves the order you said them in, starts at 9 AM, and adds a 10-minute break after about 90 minutes of work. Adjust the estimates to fit your day.
-- This is a prototype, not an AI scheduler. Your text is sent only to the Go server running on your machine.
-
-## Project structure
-
-- `main.go` — Go web server and planning endpoint.
-- `main_test.go` — planner tests.
-- `web/index.html` — responsive interface, colors, and browser voice input.
+- Go serves the page and creates a schedule locally. No account, external AI, or API key is needed.
+- Browser speech recognition transcribes voice; support varies by browser. Check the transcript before generating the schedule.
+- Task durations are estimates based on simple keywords, tasks stay in the order you said them, the day starts at 9 AM, and a short break is added after roughly 90 minutes of focus.
+- Check off tasks as you finish them to grow the cherry blossom tree. Your progress lives in the current page session.
+- Your task text is sent only to the Go server running on your computer.

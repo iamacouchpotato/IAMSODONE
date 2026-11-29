@@ -9,7 +9,6 @@ import (
 	"net/http"
 	"os"
 	"regexp"
-	"sort"
 	"strings"
 	"time"
 )
@@ -43,10 +42,10 @@ type planItem struct {
 }
 
 type planResponse struct {
-	Items             []planItem `json:"items"`
-	TotalMinutes      int        `json:"total_minutes"`
-	AvailableMinutes  int        `json:"available_minutes"`
-	OverCapacity      bool       `json:"over_capacity"`
+	Items            []planItem `json:"items"`
+	TotalMinutes     int        `json:"total_minutes"`
+	AvailableMinutes int        `json:"available_minutes"`
+	OverCapacity     bool       `json:"over_capacity"`
 }
 
 type errorResponse struct {
@@ -54,24 +53,18 @@ type errorResponse struct {
 }
 
 func main() {
-	mux := newRouter()
 	port := strings.TrimSpace(os.Getenv("PORT"))
 	if port == "" {
 		port = "8080"
 	}
 
 	server := &http.Server{
-		Addr:
-			":" + port,
-		Handler:
-			mux,
+		Addr:              ":" + port,
+		Handler:           newRouter(),
 		ReadHeaderTimeout: 5 * time.Second,
-		ReadTimeout:
-			10 * time.Second,
-		WriteTimeout:
-			10 * time.Second,
-		IdleTimeout:
-			60 * time.Second,
+		ReadTimeout:       10 * time.Second,
+		WriteTimeout:      10 * time.Second,
+		IdleTimeout:       60 * time.Second,
 	}
 
 	log.Printf("IAMSODONE listening on http://localhost:%s", port)
@@ -86,14 +79,14 @@ func newRouter() http.Handler {
 	return securityHeaders(mux)
 }
 
-func serveIndex(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	w.Header().Set("Cache-Control", "no-store")
+func serveIndex(w http.ResponseWriter, _ *http.Request) {
 	content, err := webFiles.ReadFile("web/index.html")
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "Unable to load the app.")
 		return
 	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
 	_, _ = w.Write(content)
 }
 
@@ -108,17 +101,15 @@ func securityHeaders(next http.Handler) http.Handler {
 }
 
 func handlePlan(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-
 	var req planRequest
 	decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxRequestBytes))
 	decoder.DisallowUnknownFields()
 	if err := decoder.Decode(&req); err != nil {
+		message := "Please send valid JSON."
 		if err == io.EOF {
-			writeError(w, http.StatusBadRequest, "Add a task list first.")
-			return
+			message = "Add a task list first."
 		}
-		writeError(w, http.StatusBadRequest, "Please send valid JSON.")
+		writeError(w, http.StatusBadRequest, message)
 		return
 	}
 
@@ -142,7 +133,7 @@ func handlePlan(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	w.WriteHeader(http.StatusOK)
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	if err := json.NewEncoder(w).Encode(makePlan(req.Text, req.AvailableMinutes)); err != nil {
 		log.Printf("failed to encode plan response: %v", err)
 	}
@@ -155,12 +146,9 @@ func writeError(w http.ResponseWriter, status int, message string) {
 }
 
 func makePlan(text string, availableMinutes int) planResponse {
-	items := make([]planItem, 0, maxTaskCount)
 	tasks := parseTasks(text)
-
-	cursor := startMinute
-	focusMinutes := 0
-	totalMinutes := 0
+	items := make([]planItem, 0, len(tasks)+len(tasks)/2)
+	cursor, focusMinutes, totalMinutes := startMinute, 0, 0
 
 	for _, task := range tasks {
 		if focusMinutes >= 90 {
@@ -168,7 +156,6 @@ func makePlan(text string, availableMinutes int) planResponse {
 			cursor += 10
 			focusMinutes = 0
 		}
-
 		minutes := estimateMinutes(task)
 		items = append(items, makeItem(task, minutes, cursor, false))
 		cursor += minutes
@@ -180,30 +167,29 @@ func makePlan(text string, availableMinutes int) planResponse {
 		Items:            items,
 		TotalMinutes:     totalMinutes,
 		AvailableMinutes: availableMinutes,
-		OverCapacity:     availableMinutes > 0 && totalMinutes > availableMinutes,
+		OverCapacity:     totalMinutes > availableMinutes,
 	}
 }
 
 func parseTasks(text string) []string {
 	parts := taskSeparator.Split(strings.TrimSpace(text), -1)
 	tasks := make([]string, 0, len(parts))
-
 	for _, part := range parts {
 		task := taskPrefix.ReplaceAllString(strings.TrimSpace(part), "")
 		task = strings.TrimSpace(strings.Trim(task, ".!? "))
-		if task != "" {
-			tasks = append(tasks, task)
+		if task == "" {
+			continue
 		}
+		tasks = append(tasks, task)
 		if len(tasks) == maxTaskCount {
 			break
 		}
 	}
-
 	return tasks
 }
 
 func estimateMinutes(task string) int {
-	words := strings.ToLower(task)
+	text := strings.ToLower(task)
 	durations := []struct {
 		minutes int
 		terms   []string
@@ -213,10 +199,9 @@ func estimateMinutes(task string) int {
 		{40, []string{"cook", "clean", "laundry", "dishes"}},
 		{15, []string{"call", "email", "reply", "pay", "message", "check"}},
 	}
-
 	for _, duration := range durations {
 		for _, term := range duration.terms {
-			if strings.Contains(words, term) {
+			if strings.Contains(text, term) {
 				return duration.minutes
 			}
 		}
@@ -225,24 +210,13 @@ func estimateMinutes(task string) int {
 }
 
 func makeItem(task string, minutes, start int, isBreak bool) planItem {
-	return planItem{
-		Task:    task,
-		Minutes: minutes,
-		Start:   clock(start),
-		End:     clock(start + minutes),
-		Break:   isBreak,
-	}
+	return planItem{Task: task, Minutes: minutes, Start: clock(start), End: clock(start + minutes), Break: isBreak}
 }
 
 func clock(totalMinutes int) string {
 	day := totalMinutes / (24 * 60)
 	minuteOfDay := totalMinutes % (24 * 60)
-	if minuteOfDay < 0 {
-		minuteOfDay += 24 * 60
-	}
-
-	hour := minuteOfDay / 60
-	minute := minuteOfDay % 60
+	hour, minute := minuteOfDay/60, minuteOfDay%60
 	period := "AM"
 	if hour >= 12 {
 		period = "PM"
@@ -252,18 +226,8 @@ func clock(totalMinutes int) string {
 	} else if hour > 12 {
 		hour -= 12
 	}
-
 	if day > 0 {
 		return fmt.Sprintf("%d:%02d %s (+%d day)", hour, minute, period, day)
 	}
 	return fmt.Sprintf("%d:%02d %s", hour, minute, period)
-}
-
-func sortedKeys(values map[string]int) []string {
-	keys := make([]string, 0, len(values))
-	for key := range values {
-		keys = append(keys, key)
-	}
-	sort.Strings(keys)
-	return keys
 }
