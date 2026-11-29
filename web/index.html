@@ -3,162 +3,175 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fff6f7">
-  <title>IAMSODONE — Let your list bloom</title>
+  <meta name="theme-color" content="#fff9fa">
+  <title>IAMSODONE — Make room for today</title>
   <style>
-    :root{color-scheme:light;--petal:#f6b8c9;--petal-deep:#e886a4;--ink:#39272f;--muted:#896f79;--bark:#795348;--leaf:#758c69;--paper:#fff6f7;--card:#fffdfd;--line:#f0dce2;--rose:#c55278;--gold:#eab968}
-    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 82% 4%,#ffe8ee 0,transparent 28rem),var(--paper);color:var(--ink);font:16px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
-    main{max-width:1080px;margin:auto;padding:26px 24px 64px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:48px}.brand{font-weight:850;letter-spacing:.13em;font-size:13px}.season{color:var(--rose);font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:750}
-    .hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:30px;align-items:center}.eyebrow{color:var(--rose);font-size:12px;text-transform:uppercase;letter-spacing:.16em;font-weight:800}h1{font:500 clamp(43px,7vw,72px)/.98 Georgia,serif;letter-spacing:-.05em;margin:12px 0 18px}.intro{max-width:540px;color:var(--muted);font-size:17px;margin:0 0 24px}.art-card{border:1px solid var(--line);border-radius:26px;background:linear-gradient(180deg,#fffafd,#ffeef2);min-height:260px;display:grid;place-items:center;overflow:hidden;position:relative}.art-card:before,.art-card:after{content:"";position:absolute;border-radius:50%;background:#fff;opacity:.5}.art-card:before{width:180px;height:180px;right:-60px;top:-75px}.art-card:after{width:110px;height:110px;left:-42px;bottom:-45px}.tree{width:min(90%,390px);height:255px;position:relative;z-index:1}.tree svg{width:100%;height:100%;overflow:visible}.branch{fill:none;stroke:var(--bark);stroke-linecap:round;stroke-linejoin:round}.petal{opacity:0;transform-box:fill-box;transform-origin:center;transition:opacity .55s ease,transform .55s cubic-bezier(.2,.8,.2,1)}.petal.visible{opacity:1;transform:scale(1)}.petal:not(.visible){transform:scale(.2)}.tree-caption{position:absolute;bottom:15px;z-index:2;color:#986a78;font:italic 14px Georgia,serif}
-    .composer{margin-top:32px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 15px 44px #7f29450b}.label{display:block;font-weight:750;font-size:14px;margin-bottom:10px}textarea{width:100%;min-height:100px;resize:vertical;border:0;background:transparent;color:var(--ink);font:inherit;font-size:17px;outline:none}textarea::placeholder{color:#b49ca5}.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:16px}.mic,.plan{border:0;border-radius:999px;padding:12px 17px;font:inherit;font-weight:750;cursor:pointer;transition:transform .15s,background .15s}.mic{background:#fff0f4;color:#9e3f60}.mic[aria-pressed=true]{background:#f9dbe5}.mic:disabled{opacity:.55;cursor:not-allowed}.plan{margin-left:auto;background:var(--rose);color:white}.plan:hover:not(:disabled){background:#a93e63;transform:translateY(-1px)}.plan:disabled{opacity:.65;cursor:wait}.time{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}.time input{width:62px;padding:8px;border:1px solid var(--line);border-radius:9px;background:white;font:inherit;color:var(--ink)}.hint,.status{font-size:13px;color:var(--muted);margin:12px 2px 0}.status{min-height:20px}.error{color:#a52d4d}
-    .plan-section{margin-top:42px}.plan-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:15px}.plan-heading h2{font:500 32px/1.1 Georgia,serif;margin:0}.progress{font-size:13px;color:var(--muted)}.warning{display:none;background:#fff2dc;border-radius:12px;padding:12px 14px;color:#754d12;margin:0 0 12px;font-size:14px}.task-list{display:grid;gap:10px}.task-card{display:grid;grid-template-columns:30px 100px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px}.check{appearance:none;width:24px;height:24px;border:1.6px solid #d5a5b4;border-radius:50%;cursor:pointer;margin:0;display:grid;place-items:center;transition:.2s}.check:checked{background:var(--rose);border-color:var(--rose)}.check:checked:after{content:"✓";color:white;font-size:15px;font-weight:800}.check:focus-visible,button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #e8a4b7;outline-offset:3px}.when{font-size:12px;color:var(--leaf);font-weight:750}.task-text{font-weight:680;overflow-wrap:anywhere}.task-card.done .task-text{text-decoration:line-through;color:#9f8990}.duration{font-size:12px;color:var(--muted)}.break-card{background:#f9f4e9;border-style:dashed}.break-card .task-text{font-weight:550;color:#71805f}.empty{color:var(--muted);padding:24px;text-align:center;background:#fffdfd;border-radius:14px}.footer{margin-top:38px;color:var(--muted);font-size:12px;text-align:center}
-    @media(max-width:720px){main{padding:20px 16px 48px}.top{margin-bottom:32px}.hero{grid-template-columns:1fr;gap:20px}.art-card{min-height:210px}.tree{height:205px}.task-card{grid-template-columns:28px 84px minmax(0,1fr)}.duration{grid-column:3}.plan{margin-left:0}}
+    :root{color-scheme:light;--bg:#fff9fa;--ink:#342b2e;--muted:#897b7e;--rose:#c8617d;--rose-light:#f5dce3;--green:#667c68;--card:#fff;--line:#f1e8e9;--bark:#8a675d}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}main{width:min(760px,100% - 36px);margin:0 auto;padding:28px 0 56px}
+    header{display:flex;justify-content:space-between;align-items:center;margin-bottom:56px}.brand{font-size:13px;font-weight:800;letter-spacing:.14em}.season{font-size:12px;color:var(--muted);letter-spacing:.04em}
+    .hero{display:grid;grid-template-columns:1fr 240px;align-items:center;gap:28px}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.16em;color:var(--rose);font-weight:750}h1{font:500 clamp(43px,8vw,66px)/.98 Georgia,serif;letter-spacing:-.05em;margin:12px 0 16px}.intro{max-width:440px;margin:0;color:var(--muted);font-size:16px}
+    .tree-wrap{display:grid;justify-items:center;gap:4px}.tree{width:220px;height:210px}.tree circle{transition:fill .55s ease,opacity .55s ease}.tree-caption{font:italic 13px Georgia,serif;color:var(--muted);text-align:center;min-height:20px}
+    .composer{margin-top:42px;padding:20px 0 0}.label{display:block;font-weight:700;font-size:14px;margin-bottom:9px}textarea{width:100%;min-height:112px;resize:vertical;border:0;border-radius:16px;background:#fff;padding:16px;color:var(--ink);font:inherit;font-size:16px;box-shadow:0 2px 18px #56303b0a;outline:none}textarea::placeholder{color:#b4a7aa}textarea:focus-visible,input:focus-visible,button:focus-visible,.check:focus-visible{outline:3px solid #e8a7b9;outline-offset:3px}
+    .controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}.voice,.make{border:0;border-radius:999px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer}.voice{background:var(--rose-light);color:#773a4b}.voice[aria-pressed=true]{background:#eebdcb}.voice:disabled{opacity:.55;cursor:not-allowed}.make{margin-left:auto;background:var(--ink);color:#fff}.make:disabled{opacity:.6;cursor:wait}.time{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:13px}.time input{width:58px;padding:7px;border:0;border-radius:8px;background:#fff;color:var(--ink);font:inherit;box-shadow:0 1px 8px #56303b10}.hint,.status{font-size:12px;color:var(--muted);margin:11px 0 0}.status{min-height:18px}.error{color:#a53656}
+    .plan{margin-top:42px}.plan[hidden]{display:none}.plan-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}.plan-heading h2{font:500 30px/1.15 Georgia,serif;margin:0}.progress{font-size:12px;color:var(--muted)}.warning{display:none;padding:11px 14px;margin:0 0 12px;background:#fff0df;border-radius:12px;color:#76562d;font-size:13px}.task-list{display:grid;gap:7px}.task{display:grid;grid-template-columns:28px 88px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 10px;border-radius:12px;background:#fff}.task.break{background:#f8f5ef}.check{appearance:none;width:22px;height:22px;border:1.5px solid #d5a5b1;border-radius:50%;margin:0;cursor:pointer;display:grid;place-items:center}.check:checked{background:var(--rose);border-color:var(--rose)}.check:checked:after{content:"✓";font-size:14px;color:#fff;font-weight:800}.when{font-size:11px;color:var(--green);font-weight:700}.task-name{overflow-wrap:anywhere;font-weight:600}.task.done .task-name{text-decoration:line-through;color:#9a8d90}.duration{font-size:11px;color:var(--muted)}.task.break .task-name{font-weight:500;color:var(--green)}footer{margin-top:40px;text-align:center;color:var(--muted);font-size:11px}
+    @media(max-width:600px){main{width:calc(100% - 32px);padding-top:20px}header{margin-bottom:38px}.hero{grid-template-columns:1fr 130px;gap:10px}.tree{width:140px;height:150px}.intro{font-size:14px}.task{grid-template-columns:26px 75px minmax(0,1fr);gap:8px;padding:11px 7px}.duration{grid-column:3}.make{margin-left:0}}
     @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
   </style>
 </head>
 <body>
 <main>
-  <header class="top"><div class="brand">IAMSODONE</div><div class="season">✿ &nbsp; small steps, soft days</div></header>
+  <header><div class="brand">IAMSODONE</div><div class="season">A softer way to plan</div></header>
   <section class="hero" aria-labelledby="title">
-    <div><div class="eyebrow">A gentler kind of to-do list</div><h1 id="title">Let your list<br>blossom.</h1><p class="intro">Say what’s on your mind. Turn the swirl into a plan, then watch your little cherry tree bloom with every thing you finish.</p></div>
-    <div class="art-card" role="img" aria-label="A cherry blossom tree that blooms as you complete tasks"><div class="tree"><svg viewBox="0 0 360 245" aria-hidden="true"><path class="branch" stroke-width="13" d="M178 233 C180 198 174 167 181 133 C185 106 174 82 159 56 M180 157 C151 137 129 118 114 91 M180 177 C211 151 232 131 249 102 M178 133 C201 111 211 84 216 55 M174 192 C148 181 128 166 106 145 M187 199 C216 184 237 169 261 146"/><path class="branch" stroke-width="7" d="M159 58 C148 47 140 38 135 26 M114 92 C99 81 91 70 87 56 M249 103 C264 91 274 79 281 63 M216 55 C220 41 226 31 235 22 M106 145 C91 138 80 128 72 117 M261 146 C277 137 287 126 294 114"/><g id="blossoms"></g><path fill="#758c69" d="M117 226h127l-13 13H132z" opacity=".8"/></svg></div><div class="tree-caption" id="tree-caption">Your tree is waiting for its first bloom</div></div>
+    <div><div class="eyebrow">One thing at a time</div><h1 id="title">Make room<br>for today.</h1><p class="intro">Say what’s on your mind. Turn it into a clear list, then let each finished task bring your tree to life.</p></div>
+    <div class="tree-wrap"><svg class="tree" viewBox="0 0 220 210" role="img" aria-label="A tree made of dots that blooms as tasks are completed"><g id="tree-dots"></g></svg><div class="tree-caption" id="tree-caption">Your tree is waiting</div></div>
   </section>
   <section class="composer" aria-label="Create your daily plan">
-    <label class="label" for="tasks">What’s on your mind today?</label>
-    <textarea id="tasks" maxlength="4000" placeholder="Tell me naturally: finish my assignment, call Amma, pick up groceries…"></textarea>
-    <div class="controls"><button class="mic" id="mic" type="button" aria-pressed="false">🎙️ <span>Speak your list</span></button><label class="time" for="hours">I have <input id="hours" type="number" min="1" max="24" value="8"> hours</label><button class="plan" id="make-plan" type="button">Make my plan ✿</button></div>
-    <p class="hint">Voice is transcribed in your browser. Review your words, then make the plan.</p><p class="status" id="status" role="status" aria-live="polite"></p>
+    <label class="label" for="tasks">What do you need to do?</label>
+    <textarea id="tasks" maxlength="4000" placeholder="Say or type your list: finish my assignment, call Amma, pick up groceries…"></textarea>
+    <div class="controls"><button class="voice" id="voice" type="button" aria-pressed="false"><span id="voice-label">Voice input</span></button><label class="time" for="hours">I have <input id="hours" type="number" min="1" max="24" value="8"> hours</label><button class="make" id="make-plan" type="button">Make my plan</button></div>
+    <p class="hint">Check the transcript before planning. You can edit it anytime.</p><p class="status" id="status" role="status" aria-live="polite"></p>
   </section>
-  <section class="plan-section" id="plan-section" hidden aria-labelledby="plan-title"><div class="plan-heading"><h2 id="plan-title">Today, in little steps</h2><span class="progress" id="progress"></span></div><p class="warning" id="warning"></p><div class="task-list" id="items"></div></section>
-  <footer class="footer">A plan is a kind suggestion, not a rule. Times are estimates and your day can change.</footer>
+  <section class="plan" id="plan-section" hidden aria-labelledby="plan-title"><div class="plan-heading"><h2 id="plan-title">Today’s list</h2><span class="progress" id="progress"></span></div><p class="warning" id="warning"></p><div class="task-list" id="items"></div></section>
+  <footer>Times are gentle estimates. Your day belongs to you.</footer>
 </main>
 <script>
 (() => {
-  const textarea = document.querySelector('#tasks');
-  const mic = document.querySelector('#mic');
-  const makePlanButton = document.querySelector('#make-plan');
-  const status = document.querySelector('#status');
-  const itemsContainer = document.querySelector('#items');
-  const blossoms = document.querySelector('#blossoms');
-  const treeCaption = document.querySelector('#tree-caption');
-  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const blossomSpots = [[135,28],[87,58],[281,65],[235,23],[72,118],[294,115],[148,51],[116,82],[258,91],[221,42],[99,137],[277,135],[164,68],[125,104],[268,75],[202,60],[84,73],[284,99],[140,119],[240,116],[105,153],[257,157],[185,42],[200,92],[128,61],[233,83],[90,105],[274,119],[158,95],[218,133],[112,123],[248,55],[173,28],[296,132],[139,145],[229,151]];
+  const $ = selector => document.querySelector(selector);
+  const textarea = $('#tasks');
+  const status = $('#status');
+  const items = $('#items');
+  const dots = $('#tree-dots');
+  const treeCaption = $('#tree-caption');
+  const recognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const dotsLayout = [];
+  // Dot-only silhouette: blossom canopy and a dotted trunk, no illustration strokes.
+  for (let row = 0; row < 6; row++) {
+    const count = 3 + row * 2;
+    for (let col = 0; col < count; col++) {
+      const x = 110 - (count - 1) * 10 + col * 20 + (row % 2 ? 3 : 0);
+      const y = 28 + row * 17 + ((col * 7 + row * 3) % 7);
+      dotsLayout.push({x, y, trunk: false});
+    }
+  }
+  for (let row = 0; row < 5; row++) for (let col = 0; col < 3; col++) dotsLayout.push({x: 94 + col * 16, y: 137 + row * 13, trunk: true});
   let planTasks = [];
 
   function updateTree() {
-    const completed = planTasks.filter(task => task.done).length;
-    const count = completed === 0 ? 0 : Math.min(blossomSpots.length, 3 + completed * 4);
-    blossoms.replaceChildren();
-    blossomSpots.forEach(([x, y], index) => {
-      const petal = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-      petal.setAttribute('cx', x + (index % 2 ? 5 : -5));
-      petal.setAttribute('cy', y + (index % 3 ? -3 : 4));
-      petal.setAttribute('r', index % 4 === 0 ? '5.5' : '4.3');
-      petal.setAttribute('fill', ['#f3a6bd', '#f8c5d2', '#e985a5', '#fff0f3'][index % 4]);
-      petal.setAttribute('class', `petal${index < count ? ' visible' : ''}`);
-      blossoms.append(petal);
-    });
-    treeCaption.textContent = planTasks.length === 0 ? 'Your tree is waiting for its first bloom' : completed === planTasks.length ? 'Look at you — a whole tree in bloom!' : completed === 0 ? 'Check off a task to grow your tree' : `${completed} little ${completed === 1 ? 'step' : 'steps'} done · your tree is blooming`;
-    document.querySelector('#progress').textContent = planTasks.length ? `${completed} of ${planTasks.length} done` : '';
+    const complete = planTasks.filter(task => task.done).length;
+    const blossomCount = planTasks.length ? Math.round((complete / planTasks.length) * dotsLayout.filter(dot => !dot.trunk).length) : 0;
+    dots.replaceChildren();
+    let blossomIndex = 0;
+    for (const dot of dotsLayout) {
+      const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      circle.setAttribute('cx', dot.x); circle.setAttribute('cy', dot.y);
+      circle.setAttribute('r', dot.trunk ? '3.2' : '4.3');
+      if (dot.trunk) circle.setAttribute('fill', '#9a766a');
+      else {
+        const bloomed = blossomIndex++ < blossomCount;
+        circle.setAttribute('fill', bloomed ? ['#d77b98','#edabc0','#f4c9d5'][blossomIndex % 3] : '#f1e4e6');
+        circle.setAttribute('opacity', bloomed ? '1' : '.68');
+      }
+      dots.append(circle);
+    }
+    treeCaption.textContent = !planTasks.length ? 'Your tree is waiting' : complete === planTasks.length ? 'Every task, a little bloom' : complete ? `${complete} of ${planTasks.length} done` : 'Finish a task to begin';
+    $('#progress').textContent = planTasks.length ? `${complete} / ${planTasks.length} done` : '';
   }
 
-  if (!Recognition) {
-    mic.disabled = true;
-    mic.title = 'Voice input is not supported in this browser. You can type instead.';
-    mic.querySelector('span').textContent = 'Voice unavailable';
+  if (!recognitionAPI) {
+    $('#voice').disabled = true;
+    $('#voice').title = 'Voice input is not supported in this browser. You can type instead.';
+    $('#voice-label').textContent = 'Voice unavailable';
   } else {
-    const recognition = new Recognition();
+    const recognition = new recognitionAPI();
     recognition.lang = navigator.language || 'en-US';
     recognition.interimResults = true;
     recognition.continuous = false;
-    let baseText = '';
-    mic.addEventListener('click', () => {
-      if (mic.getAttribute('aria-pressed') === 'true') { recognition.stop(); return; }
-      baseText = textarea.value.trim();
-      if (baseText) baseText += ' ';
-      status.className = 'status';
-      status.textContent = 'Listening… speak naturally, then tap stop.';
-      mic.setAttribute('aria-pressed', 'true');
-      mic.querySelector('span').textContent = 'Stop listening';
-      try { recognition.start(); } catch (_) { status.className = 'status error'; status.textContent = 'Microphone is already starting. Please try again in a moment.'; }
+    let base = '';
+    $('#voice').addEventListener('click', () => {
+      if ($('#voice').getAttribute('aria-pressed') === 'true') { recognition.stop(); return; }
+      base = textarea.value.trim();
+      if (base) base += ', ';
+      status.className = 'status'; status.textContent = 'Listening…';
+      $('#voice').setAttribute('aria-pressed', 'true'); $('#voice-label').textContent = 'Stop listening';
+      try { recognition.start(); } catch (_) { showError('Voice input is already starting. Try again in a moment.'); }
     });
     recognition.onresult = event => {
-      let transcript = '';
-      for (let i = 0; i < event.results.length; i++) transcript += event.results[i][0].transcript + (event.results[i].isFinal ? ' ' : '');
-      textarea.value = (baseText + transcript).trim();
+      let finalText = ''; let interimText = '';
+      for (let i = 0; i < event.results.length; i++) {
+        const phrase = event.results[i][0].transcript;
+        if (event.results[i].isFinal) finalText += phrase + ', ';
+        else interimText += phrase;
+      }
+      textarea.value = (base + finalText + interimText).replace(/[,\s]+$/, '');
     };
-    recognition.onerror = event => {
-      status.className = 'status error';
-      status.textContent = event.error === 'not-allowed' ? 'Microphone permission was denied. Allow microphone access or type instead.' : `Could not hear that (${event.error}). Please try again or type your list.`;
-    };
+    recognition.onerror = event => showError(event.error === 'not-allowed' ? 'Microphone permission was denied. Allow access or type your list.' : `Voice input failed (${event.error}). Try again or type your list.`);
     recognition.onend = () => {
-      mic.setAttribute('aria-pressed', 'false');
-      mic.querySelector('span').textContent = 'Speak your list';
-      if (status.textContent.startsWith('Listening')) status.textContent = textarea.value.trim() ? 'Got it. Check your words, then make your plan.' : 'I didn’t catch anything. Try again or type your list.';
+      $('#voice').setAttribute('aria-pressed', 'false'); $('#voice-label').textContent = 'Voice input';
+      if (status.textContent === 'Listening…') status.textContent = textarea.value.trim() ? 'Transcript ready. Edit it if needed, then make your plan.' : 'I didn’t catch anything. Try again or type your list.';
     };
   }
 
-  makePlanButton.addEventListener('click', async () => {
+  $('#make-plan').addEventListener('click', async () => {
     const text = textarea.value.trim();
-    const hours = Number(document.querySelector('#hours').value);
-    if (!text) { showError('Tell me a few things you need to do first.'); textarea.focus(); return; }
+    const hours = Number($('#hours').value);
+    if (!text) { showError('Add a few tasks first.'); textarea.focus(); return; }
     if (!Number.isInteger(hours) || hours < 1 || hours > 24) { showError('Choose between 1 and 24 hours.'); return; }
-    makePlanButton.disabled = true;
-    makePlanButton.textContent = 'Gathering your thoughts…';
-    status.className = 'status';
-    status.textContent = '';
+    const button = $('#make-plan'); button.disabled = true; button.textContent = 'Making your plan…';
+    status.className = 'status'; status.textContent = '';
     try {
-      const response = await fetch('/api/plan', {method: 'POST', headers: {'Content-Type': 'application/json', 'Accept': 'application/json'}, body: JSON.stringify({text, available_minutes: hours * 60})});
-      const raw = await response.text();
+      // Works on GitHub Pages too: use the Go API when available, otherwise plan in-browser.
       let data;
-      try { data = JSON.parse(raw); } catch (_) { throw new Error('The planner API did not return JSON. Start the Go app with “go run .” and open http://localhost:8080.'); }
-      if (!response.ok) throw new Error(data.error || `The planner returned an error (${response.status}).`);
-      if (!Array.isArray(data.items)) throw new Error('The planner response is missing its task list.');
+      try {
+        const response = await fetch('/api/plan', {method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'}, body:JSON.stringify({text, available_minutes:hours * 60})});
+        if (!response.ok) throw new Error('API unavailable');
+        data = await response.json();
+        if (!Array.isArray(data.items)) throw new Error('Unexpected API response');
+      } catch (_) { data = makePlanInBrowser(text, hours * 60); }
       renderPlan(data);
-      status.textContent = data.items.length ? 'Your plan is ready. Check off each little step as you go.' : 'I couldn’t find separate tasks in that. Try adding commas between tasks.';
-      document.querySelector('#plan-section').scrollIntoView({behavior: 'smooth', block: 'start'});
-    } catch (error) {
-      showError(error.message === 'Failed to fetch' ? 'Could not reach the Go planner. Run “go run .” in Terminal, then open http://localhost:8080.' : error.message);
-    } finally {
-      makePlanButton.disabled = false;
-      makePlanButton.textContent = 'Make my plan ✿';
-    }
+      status.textContent = data.items.length ? 'Plan ready. Check off each task as you finish.' : 'Try adding commas, new lines, or “then” between tasks.';
+      $('#plan-section').scrollIntoView({behavior:'smooth', block:'start'});
+    } catch (error) { showError(`Could not make a plan: ${error.message}`); }
+    finally { button.disabled = false; button.textContent = 'Make my plan'; }
   });
 
+  function makePlanInBrowser(text, availableMinutes) {
+    const tasks = text.split(/[,;\n]+|\bthen\b|\band\b|\balso\b/i).map(value => value.trim().replace(/^[.!?\s]+|[.!?\s]+$/g, '')).filter(Boolean).slice(0, 20);
+    let cursor = 9 * 60; let focused = 0; let total = 0;
+    const plan = [];
+    for (const task of tasks) {
+      if (focused >= 90) { plan.push({task:'Take a short break', minutes:10, start:clock(cursor), end:clock(cursor + 10), is_break:true}); cursor += 10; focused = 0; }
+      const lower = task.toLowerCase();
+      const minutes = /study|write|assignment|project|prepare/.test(lower) ? 60 : /workout|exercise|gym|grocer|shopping|errand|walk/.test(lower) ? 45 : /cook|clean|laundry|dishes/.test(lower) ? 40 : /call|email|reply|pay|message|check/.test(lower) ? 15 : 30;
+      plan.push({task, minutes, start:clock(cursor), end:clock(cursor + minutes)}); cursor += minutes; focused += minutes; total += minutes;
+    }
+    return {items:plan, total_minutes:total, available_minutes:availableMinutes, over_capacity:total > availableMinutes};
+  }
+
+  function clock(total) { const hour24 = Math.floor(total / 60) % 24; const minute = total % 60; return `${hour24 % 12 || 12}:${String(minute).padStart(2,'0')} ${hour24 < 12 ? 'AM' : 'PM'}`; }
+
   function renderPlan(data) {
-    planTasks = data.items.filter(item => !item.is_break).map((item, index) => ({...item, id: index, done: false}));
-    itemsContainer.replaceChildren();
-    const warning = document.querySelector('#warning');
-    warning.style.display = data.over_capacity ? 'block' : 'none';
-    warning.textContent = data.over_capacity ? 'Your list may take longer than the time you have. It’s okay to move something to tomorrow.' : '';
+    planTasks = data.items.filter(item => !item.is_break).map((item, index) => ({...item, id:index, done:false}));
+    items.replaceChildren();
+    const warning = $('#warning'); warning.style.display = data.over_capacity ? 'block' : 'none';
+    warning.textContent = data.over_capacity ? 'This may take longer than the time available. It’s okay to move something to another day.' : '';
     let taskIndex = 0;
-    data.items.forEach(item => {
-      const row = document.createElement('article');
+    for (const item of data.items) {
+      const row = document.createElement('article'); row.className = item.is_break ? 'task break' : 'task';
       if (item.is_break) {
-        row.className = 'task-card break-card';
-        row.innerHTML = '<div aria-hidden="true">☁️</div>';
-        appendText(row, 'when', `${item.start} – ${item.end}`);
-        appendText(row, 'task-text', item.task);
-        appendText(row, 'duration', `${item.minutes} min`);
+        const spacer = document.createElement('span'); spacer.setAttribute('aria-hidden','true'); row.append(spacer);
       } else {
-        const task = planTasks[taskIndex++];
-        row.className = 'task-card';
-        const checkbox = document.createElement('input');
+        const task = planTasks[taskIndex++]; const checkbox = document.createElement('input');
         checkbox.type = 'checkbox'; checkbox.className = 'check'; checkbox.setAttribute('aria-label', `Mark ${task.task} complete`);
         checkbox.addEventListener('change', () => { task.done = checkbox.checked; row.classList.toggle('done', task.done); updateTree(); });
         row.append(checkbox);
-        appendText(row, 'when', `${item.start} – ${item.end}`);
-        appendText(row, 'task-text', item.task);
-        appendText(row, 'duration', `${item.minutes} min`);
       }
-      itemsContainer.append(row);
-    });
-    if (data.items.length === 0) { const empty = document.createElement('p'); empty.className = 'empty'; empty.textContent = 'No tasks found yet — try separating your tasks with commas.'; itemsContainer.append(empty); }
-    document.querySelector('#plan-section').hidden = false;
-    updateTree();
+      append(row, 'when', `${item.start} – ${item.end}`); append(row, 'task-name', item.task); append(row, 'duration', `${item.minutes} min`); items.append(row);
+    }
+    if (!data.items.length) { const empty = document.createElement('p'); empty.className = 'hint'; empty.textContent = 'No tasks found. Try commas or new lines between tasks.'; items.append(empty); }
+    $('#plan-section').hidden = false; updateTree();
   }
 
-  function appendText(parent, className, value) { const node = document.createElement('div'); node.className = className; node.textContent = value; parent.append(node); }
+  function append(parent, className, text) { const element = document.createElement('div'); element.className = className; element.textContent = text; parent.append(element); }
   function showError(message) { status.className = 'status error'; status.textContent = message; }
   updateTree();
 })();
