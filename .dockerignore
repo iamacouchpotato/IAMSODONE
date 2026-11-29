@@ -1,0 +1,8 @@
+# Git and local development files
+.git
+.gitignore
+
+# Build output
+bin/
+coverage*
+*.test

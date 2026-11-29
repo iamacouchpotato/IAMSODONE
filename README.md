@@ -2,26 +2,25 @@
 
 A voice-first daily planner. Speak or type your tasks, make a schedule, and check off tasks to bloom a tree made entirely from dots.
 
-## Run on your Mac
+## Start with Docker
+
+Install and open Docker Desktop, clone this repository, then from the project directory run:
 
 ```sh
-brew install go
-# Or install Go 1.22+ from https://go.dev/dl/
-git clone https://github.com/iamacouchpotato/IAMSODONE.git
-cd IAMSODONE
+docker compose up --build
+```
+
+Open **http://localhost:8080**. Stop the app with `Ctrl+C`. To run it in the background, use `docker compose up --build -d`; stop it with `docker compose down`.
+
+## Start without Docker
+
+With Go 1.22 or newer installed, run:
+
+```sh
 go run .
 ```
 
-Keep Terminal open and visit **http://localhost:8080**. The GitHub repository page is only the source code, not the running app.
-
-## If the website says “Load failed”
-
-The app now makes plans in the browser if its Go API is unavailable, including when served as a static site. If you are running the Go app locally, make sure `go run .` is still running and visit `http://localhost:8080` (not the GitHub repository URL). Refresh after pulling the latest changes:
-
-```sh
-git pull
-go run .
-```
+Then open **http://localhost:8080**.
 
 ## Tests
 
@@ -29,4 +28,4 @@ go run .
 go test ./...
 ```
 
-Voice recognition depends on browser support and microphone permissions. Task times are estimates; the plan begins at 9 AM and adds a short break after roughly 90 minutes of focus. The Go API and browser planner use simple rules, not an AI model.
+Voice recognition depends on browser support and microphone permissions. Task times are estimates; the plan begins at 9 AM and adds a short break after roughly 90 minutes of focus. The planner uses simple rules, not an AI model.
